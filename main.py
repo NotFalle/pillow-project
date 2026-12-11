@@ -31,37 +31,6 @@ def yon(message):
         print("y/n - Yes or no, try again.")
 
 
-if __name__ == "__main__":
-    required = {
-        "PIL": "Pillow"
-    }
-
-    missing = check_packages(required)
-
-    if missing:
-        print(f"Följande paket saknas!")
-        print(missing)
-        if yon("Vill du installera dessa paket?") == "y":
-            try:
-                print("Installerar paket...")
-                install_packages(missing)
-            except subprocess.CalledProcessError:
-                print("Installationen misslyckades!")
-                sys.exit(1)
-
-            importlib.invalidate_caches()
-
-            if check_packages(required):
-                print("Nödvändiga paket kunde inte hittas.")
-                sys.exit(1)
-
-            print("Installationen lyckades!")
-        else:
-            print("Programmet avslutas.")
-            sys.exit(1)
-
-    main()
-
 def main():
 
     from PIL import Image, ImageEnhance
@@ -87,3 +56,38 @@ def main():
 
     # Steg 4: Spara bilden
     bw_duck.save(f"{output_folder}/{filename}.png")
+
+
+
+if __name__ == "__main__":
+    required = {
+        "PIL": "Pillow"
+    }
+
+    print("Checking packages.")
+    missing = check_packages(required)
+
+    if missing:
+        print(f"Följande paket saknas!")
+        print(missing)
+        if yon("Vill du installera dessa paket?") == "y":
+            try:
+                print("Installerar paket...")
+                install_packages(missing)
+            except subprocess.CalledProcessError:
+                print("Installationen misslyckades!")
+                sys.exit(1)
+
+            importlib.invalidate_caches()
+
+            if check_packages(required):
+                print("Nödvändiga paket kunde inte hittas.")
+                sys.exit(1)
+
+            print("Installationen lyckades!")
+        else:
+            print("Programmet avslutas.")
+            sys.exit(1)
+
+    print("Execution complete.")
+    main()
