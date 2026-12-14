@@ -1,30 +1,31 @@
-from PIL import Image, ImageOps
+import functions as src
+import config as cfg
+import commands
+import inspect
 
-from datetime import datetime
-from zoneinfo import ZoneInfo
+def main():
+    commands_list = [
+        command_name
+        for command_name, command_object in vars(commands).items()
+        if inspect.isfunction(command_object)
+    ]
 
-import modules.generator as module
+    while cfg.engine:
+
+        src.space(10)
+        src.print_header("The Pillow Project")
+        src.space(2)
+
+        print("Avalible commands:")
+        for _ in commands_list:
+            print(f"->  {_}")
+
+        break
 
 
-input_folder = "input"
-output_folder = "output"
+    print("Hello world")
 
-duck = Image.open(f"{input_folder}/kalle-anka.png")
-
-# Steg 1: Gör svartvit
-bw_duck = duck.convert("L")
-
-# Steg 2: Klipp av 100 pixlar på vardera sida
-bw_duck = ImageOps.crop(bw_duck, (100, 0, 100, 0))
-
-# Steg 3: Skapa en vit border
-bw_duck = ImageOps.expand(bw_duck, 10, (255))
-
-now = datetime.now()
-# PowerShell "ff" is the first two digits of the fractional seconds (hundredths)
-centiseconds = now.microsecond // 10000
-filename = f"{module.string_id(8)}_{now:%d}.{now:%m}.{now:%Y}"
-print(f"Output filename: {filename}")
-
-# Steg 4: Spara bilden
-bw_duck.save(f"{output_folder}/{filename}.png")
+if __name__ == "__main__":
+    print(f"Started main.py!")
+    main()
+    pass
