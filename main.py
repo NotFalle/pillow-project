@@ -1,93 +1,30 @@
-import sys
-import subprocess
-import importlib.util
+from PIL import Image, ImageOps
+
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+import modules.generator as module
 
 
-def check_packages(required):
-    missing = []
+input_folder = "input"
+output_folder = "output"
 
-    for module, package in required.items():
-        if importlib.util.find_spec(module) is None:
-            missing.append(package)
+duck = Image.open(f"{input_folder}/kalle-anka.png")
 
-    return missing
+# Steg 1: Gör svartvit
+bw_duck = duck.convert("L")
 
+# Steg 2: Klipp av 100 pixlar på vardera sida
+bw_duck = ImageOps.crop(bw_duck, (100, 0, 100, 0))
 
-def install_packages(packages):
-    if packages:
-        subprocess.check_call([
-            sys.executable,
-            "-m",
-            "pip",
-            "install",
-            *packages
-        ])
+# Steg 3: Skapa en vit border
+bw_duck = ImageOps.expand(bw_duck, 10, (255))
 
-def yon(message):
-    while True:
-        user_input = input(f"{message} [y/n]: ").lower().strip()
-        if user_input in ("y", "n"):
-            return user_input
-        print("y/n - Yes or no, try again.")
+now = datetime.now()
+# PowerShell "ff" is the first two digits of the fractional seconds (hundredths)
+centiseconds = now.microsecond // 10000
+filename = f"{module.string_id(8)}_{now:%d}.{now:%m}.{now:%Y}"
+print(f"Output filename: {filename}")
 
-
-def main():
-
-    from PIL import Image, ImageEnhance
-    from datetime import datetime
-    from zoneinfo import ZoneInfo
-
-    time_zone = datetime.now(ZoneInfo("Europe/Stockholm"))
-    print(time_zone)
-
-    input_folder = "input"
-    output_folder = "output"
-
-    duck = Image.open(f"{input_folder}/kalle-anka.png")
-
-    # Steg 1: Gör svartvit
-    bw_duck = duck.convert("L")
-
-    now = datetime.now()
-    # PowerShell "ff" is the first two digits of the fractional seconds (hundredths)
-    centiseconds = now.microsecond // 10000
-    filename = f"output_{now:%d}.{now:%m}.{now:%Y}_{now:%H}.{now:%M}_{now:%S}.{centiseconds:04d}s"
-    print(f"Output filename: {filename}")
-
-    # Steg 4: Spara bilden
-    bw_duck.save(f"{output_folder}/{filename}.png")
-
-
-
-if __name__ == "__main__":
-    required = {
-        "PIL": "Pillow"
-    }
-
-    print("Checking packages.")
-    missing = check_packages(required)
-
-    if missing:
-        print(f"Följande paket saknas!")
-        print(missing)
-        if yon("Vill du installera dessa paket?") == "y":
-            try:
-                print("Installerar paket...")
-                install_packages(missing)
-            except subprocess.CalledProcessError:
-                print("Installationen misslyckades!")
-                sys.exit(1)
-
-            importlib.invalidate_caches()
-
-            if check_packages(required):
-                print("Nödvändiga paket kunde inte hittas.")
-                sys.exit(1)
-
-            print("Installationen lyckades!")
-        else:
-            print("Programmet avslutas.")
-            sys.exit(1)
-
-    print("Execution complete.")
-    main()
+# Steg 4: Spara bilden
+bw_duck.save(f"{output_folder}/{filename}.png")
